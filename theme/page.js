@@ -43,6 +43,8 @@ const options = [
     { name: "order", title: "Source order", hint: "Otherwise, the declarations are sorted by their kind" },
     { name: "internal", title: "Internal declarations", selector: ".internal",
         hint: "Private declarations, and the ones which are only visible in their package" },
+    { name: "constraints", title: "Constraints", selector: ".constraint",
+        hint: "Conditions for the parameters of templates" },
     { name: "locations", title: "Locations", selector: ".location",
         hint: "Parameters for the location of the caller, such as file = __FILE__" },
 ];
@@ -104,6 +106,13 @@ function createMenu()
         }
     });
     return menu;
+}
+
+/// A constraint can also be shown for a single declaration.
+function setupConstraints()
+{
+    for (const button of main.querySelectorAll(".constraint button"))
+        button.addEventListener("click", () => button.closest(".constraint").classList.add("open"));
 }
 
 // Collapsible entries. The outline always shows the same state as the text.
@@ -527,6 +536,7 @@ updateOutline();
 setupTheme();
 setupModules();
 setupActions();
+setupConstraints();
 setupSearch();
 showTarget();
 window.addEventListener("hashchange", showTarget);

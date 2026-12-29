@@ -140,7 +140,12 @@ private string formatSignature(string text, scope string delegate(string) findTy
     return highlight(breakParameters(text.markLocations), (name) => shortened.get(name, findType(name)));
 }
 
-/// Write the constraint of a long signature to its own line. If this is not sufficient, also every parameter.
+/**
+ * Write every parameter of a long signature to its own line.
+ *
+ * The constraint of a template is followed by a short replacement, and the page shows one of them. It does not count
+ * for the length of the parameters.
+ */
 private string breakParameters(string text)
 {
     static size_t lengthOf(string text) => text.replaceAll(locationElement, "")
@@ -148,37 +153,59 @@ private string breakParameters(string text)
 
     static string breakLocations(Captures!string match) => match.hit.replaceAll(ctRegex!`,\s*`, ",\n    ");
 
-    if (lengthOf(text) <= maximumLength)
-        return text;
-
     // Ddoc does not emphasize the name of a constructor.
     auto name = text.matchFirst(ctRegex!`</strong>|\bthis(?=\()`);
     size_t start = name.empty ? text.length : name.pre.length + name.hit.length;
-    if (start >= text.length || text[start] != '(')
-        return text;
+    size_t end;
+    if (start < text.length && text[start] == '(')
+        end = endOfGroup(text, start);
+    else
+    {
+        // The parameters of an alias belong to another name, so only its constraint is formatted.
+        const position = text.indexOf(" if (");
+        if (position < 0 || text[endOfGroup(text, position) .. $] != ";")
+            return text;
+        start = end = position;
+    }
 
     // The parameters of a template are in front of the ones of a function.
-    size_t end = endOfGroup(text, start);
     if (end < text.length && text[end] == '(')
     {
         start = end;
         end = endOfGroup(text, start);
     }
-    const constraint = text[end .. $].indexOf(" if (");
-    if (constraint >= 0)
-        text = text[0 .. end + constraint] ~ "\n    " ~ text[end + constraint + 1 .. $];
-    if (lengthOf(text[0 .. constraint < 0 ? $ : end + constraint]) <= maximumLength)
-        return text;
+
+    // Only attributes can be between the parameters and the constraint. Others belong to the value of an enum.
+    auto constraint = text[end .. $].matchFirst(ctRegex!`^([\w\s@()]*?) (?=if \()`);
+    const isLong = lengthOf(text) > maximumLength;
+    string rest = text[end .. $];
+    string condition;
+    if (!constraint.empty)
+    {
+        const position = end + constraint.hit.length;
+        const next = endOfGroup(text, position);
+        condition = text[position .. next];
+        rest = constraint[1] ~ text[next .. $];
+    }
+    const isBroken = start != end && lengthOf(text[0 .. end] ~ rest) > maximumLength;
+    if (condition)
+    {
+        rest = constraint[1] ~ `<span class="constraint"><span class="full">`
+            ~ (isBroken ? "\n" : isLong ? "\n    " : " ") ~ condition
+            ~ `</span><span class="short"> <button title="Show the constraint">if (…)</button></span></span>`
+            ~ rest[constraint[1].length .. $];
+    }
+    if (!isBroken)
+        return text[0 .. end] ~ rest;
 
     string[] parameters;
     size_t depth;
     size_t position = start + 1;
     foreach (index; start + 1 .. end - 1)
     {
-        const rest = text[index .. $];
-        if ("([{".canFind(text[index]) || rest.startsWith("<span "))
+        if ("([{".canFind(text[index]) || text[index .. $].startsWith("<span "))
             depth++;
-        else if (")]}".canFind(text[index]) || rest.startsWith("</span>"))
+        else if (")]}".canFind(text[index]) || text[index .. $].startsWith("</span>"))
             depth--;
         else if (text[index] == ',' && depth == 0)
         {
@@ -187,16 +214,24 @@ private string breakParameters(string text)
         }
     }
     parameters ~= text[position .. end - 1].strip;
-    return text[0 .. start] ~ "(\n    " ~ parameters.join(",\n    ").replaceAll!breakLocations(locationElement) ~ "\n)" ~ text[end .. $].replace("\n    if", "\nif");
+    return text[0 .. start] ~ "(\n    "
+        ~ parameters.join(",\n    ").replaceAll!breakLocations(locationElement) ~ "\n)" ~ rest;
 }
 
 /// Returns: The position after the parenthesis which closes the one at `start`.
 private size_t endOfGroup(string text, size_t start)
 {
     size_t depth;
+    bool isString;
     foreach (index; start .. text.length)
     {
-        if (text[index] == '(')
+        if (text[index .. $].startsWith("\"'") && text[index - 1] == '\'')
+            continue; // The character `'"'`
+        if (text[index] == '"' && text[index - 1] != '\\')
+            isString = !isString;
+        else if (isString)
+            continue;
+        else if (text[index] == '(')
             depth++;
         else if (text[index] == ')' && --depth == 0)
             return index + 1;
@@ -226,13 +261,30 @@ unittest
 
 unittest
 {
+    // Returns: The signature with the constraint
+    static string breakAll(string text) => breakParameters(text)
+        .replaceAll(ctRegex!`<span class="short">.*?</span>|</?span[^>]*>`, "");
+
     enum text = "<strong>function_</strong>(T)(T firstParameter, void delegate(int, int) second = [1, 2], "
         ~ "string file) const if (is(T == int));";
-    assert(breakParameters(text) == "<strong>function_</strong>(T)(\n    T firstParameter,\n"
+    assert(breakAll(text) == "<strong>function_</strong>(T)(\n    T firstParameter,\n"
         ~ "    void delegate(int, int) second = [1, 2],\n    string file\n) const\nif (is(T == int));");
-    assert(breakParameters("pure @safe this(T...)(T uuidData) if (uuidData.length == 16 && allSatisfy!(isIntegral, T));")
+    assert(breakAll("pure @safe this(T...)(T uuidData) if (uuidData.length == 16 && allSatisfy!(isIntegral, T));")
         == "pure @safe this(T...)(T uuidData)\n    if (uuidData.length == 16 && allSatisfy!(isIntegral, T));");
     assert(breakParameters("<strong>f</strong>(int a)") == "<strong>f</strong>(int a)");
+
+    assert(breakParameters("<strong>f</strong>(T)(T a) const if (is(T : int));")
+        == `<strong>f</strong>(T)(T a) const<span class="constraint"><span class="full"> if (is(T : int))</span>`
+        ~ `<span class="short"> <button title="Show the constraint">if (…)</button></span></span>;`);
+    // The base class can be after the constraint, and an enum does not have any.
+    assert(breakAll("class <strong>C</strong>(T) if (g(T)): Base;") == "class <strong>C</strong>(T) if (g(T)): Base;");
+    assert(breakParameters("alias <strong>a</strong> = b(T)(T a) if (is(T));").canFind(`<span class="full"> if (is(T))<`));
+    assert(breakAll(`<strong>f</strong>(string a = "[ )")(T b) if (is(T));`)
+        == `<strong>f</strong>(string a = "[ )")(T b) if (is(T));`);
+    assert(breakParameters(`<strong>f</strong>(string a = "[ )")(T b) if (is(T));`).canFind("(T b)<span"));
+    assert(breakParameters(`<strong>f</strong>(T)(T a, char b = '"') if (is(T));`).canFind(`'"')<span`));
+    enum value = "enum <strong>e</strong>(T) = is(typeof((T a) { if (a) {} }));";
+    assert(breakParameters(value) == value);
 }
 
 unittest
