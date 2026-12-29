@@ -1,0 +1,56 @@
+# Tests the generator, and publishes the documentation of the D standard library as a demo:
+# https://daiku-lang.github.io/daiku-doc/
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unittest:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    container: ghcr.io/daiku-lang/daiku:edge
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # dub uses git to determine the version.
+      - run: git config --global --add safe.directory '*'
+      - run: dub test
+
+  demo:
+    name: Demo
+    runs-on: ubuntu-24.04
+    container: ghcr.io/daiku-lang/daiku:edge
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: git config --global --add safe.directory '*'
+      - run: demo/phobos/build.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/phobos
+
+  publish:
+    name: Publish the demo
+    if: github.ref == 'refs/heads/main'
+    needs: [unittest, demo]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5

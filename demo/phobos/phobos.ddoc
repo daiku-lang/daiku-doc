@@ -1,0 +1,50 @@
+LREF = <a href="#$1"><code>$1</code></a>
+REF = <a href="$(DOTTED $+).html#$1"><code>$1</code></a>
+REF_ALTTEXT = <a href="$(DOTTED_TAIL $+).html#$2">$1</a>
+DOTTED_TAIL = $(DOTTED $+)
+REF_SHORT = $(REF $1, $+)
+MREF = <a href="$(DOTTED $1, $+).html"><code>$(DOTTED $1, $+)</code></a>
+MREF_ALTTEXT = <a href="$(DOTTED $+).html">$1</a>
+MREF1 = $(MREF $0)
+DOTTED = $1$(DOTTED_REST $+)
+DOTTED_REST = .$1$(DOTTED_REST $+)
+SUBMODULE = <a href="$(DOTTED std, $2).html">$1</a>
+SUBREF = <a href="std.$1.html#$2"><code>$2</code></a>
+MYREF = $(LREF $1)
+PHOBOSSRC = <a href="https://github.com/dlang/phobos/blob/master/$0"><code>$0</code></a>
+HTTP = <a href="http://$1">$+</a>
+HTTPS = <a href="https://$1">$+</a>
+S_LINK = <a href="https://dlang.org/spec/$1">$+</a>
+DDSUBLINK = <a href="https://dlang.org/$1.html#$2">$3</a>
+D = <code class="reference">$0</code>
+TT = <code>$0</code>
+BIGOH = <i>O</i>(<code>$0</code>)
+BOOKTABLE = <table class="book"><caption>$1</caption>$+</table>
+TDNW = <td>$0</td>
+TDC2 = <td colspan="2">$0</td>
+T2 = <tr><td><code>$(LREF $1)</code></td><td>$+</td></tr>
+LEADINGROW = <tr><td colspan="2"><b>$0</b></td></tr>
+LEADINGROWN = <tr><td colspan="$1"><b>$+</b></td></tr>
+SCRIPT =
+DIVC = <div class="$1">$+</div>
+DIVCID = <div>$3</div>
+RUNNABLE_EXAMPLE = $0
+MDASH = &mdash;
+NDASH = &ndash;
+NBSP = &nbsp;
+INFIN = &infin;
+PLUSMN = &plusmn;
+PLUSMNINF = &plusmn;&infin;
+NAN = NaN
+GAMMA = &Gamma;
+PI = &pi;
+LT = &lt;
+GT = &gt;
+SUB = <sub>$0</sub>
+SUBSCRIPT = <sub>$0</sub>
+SUPERSCRIPT = <sup>$0</sup>
+POWER = $1<sup>$2</sup>
+SV = <tr><td>$1</td><td>$2</td><td>$3</td></tr>
+TABLE_SV = <table>$0</table>
+GLOSSARY = $0
+GLOSSARY2 = $+

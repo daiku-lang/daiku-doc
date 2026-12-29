@@ -1,0 +1,7 @@
+name "phobos"
+description "The D standard library, as a demo of daiku-doc"
+targetType "library"
+// A link to the sources of the compiler, see build.sh
+sourcePaths "std"
+importPaths "."
+versions "StdDdoc"
