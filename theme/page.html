@@ -7,7 +7,7 @@
 <script>
 // This has to happen before the page is visible.
 document.documentElement.dataset.theme = localStorage.getItem("daiku-doc-theme") || "";
-for (const name of ["internal", "locations"])
+for (const name of ["order", "internal", "locations"])
     document.documentElement.classList.toggle("show-" + name, localStorage.getItem("daiku-doc-" + name) === "true");
 </script>
 <link rel="stylesheet" href="simple.css">

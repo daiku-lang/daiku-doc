@@ -36,9 +36,16 @@ function kindOf(entry)
     return headingOf(entry).dataset.kind;
 }
 
-// Parts which the style sheet hides until the reader wants to see them. They have one of these names:
-// - internal: private declarations, and the ones which are only visible in their package
-// - locations: parameters which the compiler sets to the location of the caller
+// The options of the menu "View". Each one adds a class to the page, for example `show-internal`, and the style sheet
+// hides the elements which match the selector without it. The reader's choice is saved.
+
+const options = [
+    { name: "order", title: "Source order", hint: "Otherwise, the declarations are sorted by their kind" },
+    { name: "internal", title: "Internal declarations", selector: ".internal",
+        hint: "Private declarations, and the ones which are only visible in their package" },
+    { name: "locations", title: "Locations", selector: ".location",
+        hint: "Parameters for the location of the caller, such as file = __FILE__" },
+];
 
 function isInternal(entry)
 {
@@ -53,20 +60,50 @@ function isShown(name)
 function show(name, isVisible)
 {
     document.documentElement.classList.toggle("show-" + name, isVisible);
-    const button = document.getElementById(name);
-    if (button)
-        button.textContent = (isVisible ? "Hide " : "Show ") + name;
+    const input = document.getElementById("show-" + name);
+    if (input)
+        input.checked = isVisible;
 }
 
-function addShowButton(name, title)
+function createMenu()
 {
-    const button = element("button", { className: "action", id: name, title });
-    button.addEventListener("click", () => {
-        show(name, !isShown(name));
-        localStorage.setItem("daiku-doc-" + name, isShown(name));
+    const list = element("div", { className: "options", hidden: true });
+    for (const { name, title, selector, hint } of options)
+    {
+        const input = element("input", { type: "checkbox", id: "show-" + name, checked: isShown(name),
+            disabled: selector !== undefined && !main.querySelector(selector) });
+        input.addEventListener("change", () => {
+            show(name, input.checked);
+            localStorage.setItem("daiku-doc-" + name, input.checked);
+            if (name === "order")
+            {
+                sortEntries();
+                updateOutline();
+            }
+        });
+        list.append(element("label", { title: hint }, input, title));
+    }
+
+    const button = element("button", { className: "action", textContent: "View \u25be", ariaExpanded: "false" });
+    const menu = element("span", { className: "menu" }, button, list);
+    function open(isOpen)
+    {
+        list.hidden = !isOpen;
+        button.ariaExpanded = isOpen;
+    }
+    button.addEventListener("click", () => open(list.hidden));
+    document.addEventListener("click", (event) => {
+        if (!menu.contains(event.target))
+            open(false);
     });
-    document.getElementById("actions").append(button);
-    show(name, isShown(name));
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !list.hidden)
+        {
+            open(false);
+            button.focus();
+        }
+    });
+    return menu;
 }
 
 // Collapsible entries. The outline always shows the same state as the text.
@@ -164,6 +201,11 @@ function sortBySource()
 {
     for (const [list, children] of originalOrder)
         list.replaceChildren(...children);
+}
+
+function sortEntries()
+{
+    (isShown("order") ? sortBySource : sortByKind)();
 }
 
 // Trees with the outline and the modules
@@ -292,15 +334,7 @@ function setupActions()
 {
     if (entries.length === 0)
         return;
-    let isSorted = true;
     let isCollapsed = true;
-    const order = element("button", { className: "action", textContent: "Source order" });
-    order.addEventListener("click", () => {
-        isSorted = !isSorted;
-        order.textContent = isSorted ? "Source order" : "Sort by kind";
-        (isSorted ? sortByKind : sortBySource)();
-        updateOutline();
-    });
     const collapse = element("button", { className: "action", textContent: "Expand all" });
     collapse.addEventListener("click", () => {
         isCollapsed = !isCollapsed;
@@ -308,11 +342,7 @@ function setupActions()
         for (const entry of entries)
             setOpen(entry, !isCollapsed);
     });
-    document.getElementById("actions").append(collapse, order);
-    if (main.querySelector(".internal"))
-        addShowButton("internal", "Private declarations, and the ones which are only visible in their package");
-    if (main.querySelector(".location"))
-        addShowButton("locations", "Parameters for the location of the caller, such as file = __FILE__");
+    document.getElementById("actions").append(collapse, createMenu());
 }
 
 // Theme
@@ -492,7 +522,7 @@ function setupSearch()
 for (const list of main.querySelectorAll(".members"))
     list.classList.toggle("internal", [...list.children].every(isInternal));
 setupEntries();
-sortByKind();
+sortEntries();
 updateOutline();
 setupTheme();
 setupModules();

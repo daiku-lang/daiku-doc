@@ -172,6 +172,51 @@ button.action:hover {
     color: var(--accent);
 }
 
+/* The menu "View" */
+.menu {
+    display: inline-block;
+    position: relative;
+}
+
+.options {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px light-dark(#00000026, #00000080);
+    font-size: 0.88rem;
+    padding: 0.4rem 0;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.2rem);
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.options label {
+    cursor: pointer;
+    padding: 0.25rem 1rem 0.25rem 0.8rem;
+}
+
+.options label:hover {
+    background: var(--accent-bg);
+}
+
+.options label:has(:disabled) {
+    color: var(--text-light);
+    cursor: default;
+    opacity: 0.6;
+}
+
+.options input {
+    margin: 0 0.6rem 0 0;
+}
+
+/* The order is not a part of the page which can be hidden. */
+.options label:first-child {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 0.3rem;
+    padding-bottom: 0.5rem;
+}
+
 /* Sidebar */
 
 .sidebar {
