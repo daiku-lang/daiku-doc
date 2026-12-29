@@ -1,0 +1,11 @@
+name "daiku-doc"
+description "Documentation generator for D packages and hardware descriptions in Daiku"
+authors "Johannes Pfau"
+copyright "Copyright © 2026, Johannes Pfau"
+license "BSL-1.0"
+homepage "https://github.com/daiku-lang/daiku-doc"
+targetType "executable"
+stringImportPaths "theme"
+
+// Our fork, which can parse the syntax of Daiku. It is not a package of the dub registry.
+dependency "libdparse" repository="git+https://github.com/daiku-lang/daiku-libdparse.git" version="cb542ed486db6db790ee1f35afdbec647d7e6bf6"

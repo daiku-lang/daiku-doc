@@ -1,0 +1,15 @@
+build/
+.dub/
+*.o
+*.a
+dub.selections.json
+/daiku-doc
+/daiku-doc-test-*
+
+# Agent files belong only into the workspace repository.
+AGENTS.md
+CLAUDE.md
+.claude/
+
+# A link, see build.sh
+/demo/phobos/std

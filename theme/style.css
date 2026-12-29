@@ -1,0 +1,731 @@
+/* Changes of Simple.css for reference pages */
+
+/*
+ * The colors are the ones of the themes Light Modern and Dark Modern of Visual Studio Code. The browser
+ * selects the theme, unless the reader has chosen one. The dark text has less contrast than in the editor, because
+ * a page has more text and larger headings.
+ */
+:root {
+    color-scheme: light dark;
+    --sans-font: "Noto Sans", system-ui, sans-serif;
+    --mono-font: "Noto Sans Mono", ui-monospace, monospace;
+    --sidebar: 19rem;
+
+    --bg: light-dark(#ffffff, #1f1f1f);
+    --accent-bg: light-dark(#f8f8f8, #181818);
+    --entry: light-dark(#f8f8f8, #252526);
+    --text: light-dark(#3b3b3b, #b4b4b4);
+    --text-light: light-dark(#616161, #909090);
+    --border: light-dark(#e5e5e5, #3c3c3c);
+    --group: light-dark(#c4c4c4, #555555);
+    --accent: light-dark(#005fb8, #4daafc);
+    --accent-hover: var(--accent);
+
+    --code-text: light-dark(#3b3b3b, #cccccc);
+    --code-comment: light-dark(#008000, #6a9955);
+    --code-string: light-dark(#a31515, #ce9178);
+    --code-number: light-dark(#098658, #b5cea8);
+    --code-keyword: light-dark(#0000ff, #569cd6);
+    --code-attribute: light-dark(#800000, #569cd6);
+    --code-control: light-dark(#af00db, #c586c0);
+    --code-type: light-dark(#267f99, #4ec9b0);
+    --code-function: light-dark(#795e26, #dcdcaa);
+    --code-variable: light-dark(#001080, #9cdcfe);
+    --code-escape: light-dark(#ee0000, #d7ba7d);
+    --code-bracket-1: light-dark(#0431fa, #ffd700);
+    --code-bracket-2: light-dark(#319331, #da70d6);
+    --code-bracket-3: light-dark(#7b3814, #179fff);
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+pre code {
+    color: var(--code-text);
+    font-size: inherit;
+}
+
+body {
+    display: block;
+    font-size: 1rem;
+    margin-left: var(--sidebar);
+}
+
+/* The lines have about 100 characters. The text, tables and code have the same width. */
+main {
+    margin: 0 auto;
+    max-width: 55rem;
+    padding: 1.5rem 2.5rem 6rem;
+}
+
+h1 {
+    font-size: 1.9rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+h2 {
+    font-size: 1.5rem;
+    margin: 3rem 0 0.7rem;
+}
+
+/* Simple.css has a smaller distance for the first heading. */
+main > .members > h2:first-child {
+    margin-top: 3rem;
+}
+
+h4 {
+    font-size: 0.95rem;
+    margin: 1rem 0 0.2rem;
+}
+
+pre {
+    background: var(--entry);
+    border: 0;
+    border-radius: 0;
+    font-size: 0.8125rem;
+    margin: 0.6rem 0;
+    padding: 0.7rem 1rem;
+}
+
+code {
+    color: var(--text);
+    font-size: 0.9em;
+}
+
+main a:has(> code) {
+    text-decoration-color: var(--accent);
+}
+
+main a > code {
+    color: var(--accent);
+}
+
+/* Such long lines need more space between them. */
+main p,
+main ul,
+main ol {
+    line-height: 1.7;
+    text-wrap: pretty;
+}
+
+main p,
+main ul,
+main ol {
+    margin: 0.8rem 0;
+}
+
+main li {
+    margin-bottom: 0.3rem;
+}
+
+.summary > p:only-child {
+    margin: 0;
+}
+
+h4 + .description > p:first-child,
+.description > h4 + p {
+    margin-top: 0.2rem;
+}
+
+/* Code, see the module `daiku.doc.highlight` */
+.d .comment { color: var(--code-comment); }
+.d .string { color: var(--code-string); }
+.d .number { color: var(--code-number); }
+.d .keyword { color: var(--code-keyword); }
+.d .attribute { color: var(--code-attribute); }
+.d .control { color: var(--code-control); }
+.d .type { color: var(--code-type); }
+.d .function { color: var(--code-function); }
+.d .variable { color: var(--code-variable); }
+.d .escape { color: var(--code-escape); }
+.d .bracket1 { color: var(--code-bracket-1); }
+.d .bracket2 { color: var(--code-bracket-2); }
+.d .bracket3 { color: var(--code-bracket-3); }
+
+.title {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+button.action {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-light);
+    font-size: 0.8rem;
+    margin: 0 0 0 0.4rem;
+    padding: 0.2rem 0.6rem;
+}
+
+button.action:hover {
+    background: none;
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Sidebar */
+
+.sidebar {
+    background: var(--accent-bg);
+    border-right: 1px solid var(--border);
+    bottom: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    font-size: 0.88rem;
+    left: 0;
+    line-height: 1.55;
+    padding: 1.2rem 0 0;
+    position: fixed;
+    top: 0;
+    width: var(--sidebar);
+}
+
+.sidebar > :not(#navigation) {
+    margin-left: 1rem;
+    margin-right: 1rem;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* The modules and the outline have their own scroll bars. */
+#navigation {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#modules,
+#outline,
+#results {
+    overflow-y: auto;
+    padding: 0 1rem 1rem;
+}
+
+#modules {
+    flex: 0 1 auto;
+    max-height: 50%;
+}
+
+#outline {
+    border-top: 1px solid var(--border);
+    flex: 1;
+}
+
+#outline:empty {
+    display: none;
+}
+
+#modules:has(+ #outline:empty) {
+    max-height: none;
+}
+
+/* The results of the search replace the modules, and the outline if it is below them. */
+.searching #navigation {
+    display: none;
+}
+
+/* Wide windows have the outline at the right side. It is also there if it is empty, so that the text is always
+ * at the same position. */
+@media (min-width: 86rem) {
+    body {
+        margin-right: var(--sidebar);
+    }
+
+    #modules {
+        max-height: none;
+    }
+
+    #outline,
+    #outline:empty {
+        background: var(--accent-bg);
+        border-left: 1px solid var(--border);
+        border-top: 0;
+        bottom: 0;
+        display: block;
+        padding-top: 0.5rem;
+        position: fixed;
+        right: 0;
+        top: 0;
+        width: var(--sidebar);
+    }
+
+    .searching #navigation {
+        display: block;
+        flex: none;
+    }
+
+    .searching #modules {
+        display: none;
+    }
+}
+
+.sidebar a {
+    border: 0;
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    text-decoration: none;
+}
+
+.sidebar a:hover {
+    color: var(--accent);
+}
+
+.sidebar .project {
+    font-size: 1.25rem;
+    font-weight: bold;
+}
+
+/* The button which switches between the light and the dark theme */
+#theme {
+    background: none;
+    border: 0;
+    float: right;
+    margin: 0;
+    padding: 0.4rem 0 0.4rem 0.4rem;
+}
+
+#theme:hover::before {
+    background: var(--accent);
+}
+
+.sidebar h2 a {
+    color: inherit;
+}
+
+.sidebar h2 {
+    color: var(--text-light);
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    margin: 0;
+    padding: 0.8rem 0 0.3rem;
+    text-transform: uppercase;
+}
+
+.sidebar ul {
+    display: block;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Trees. The arrows are in front of the icons, and need space if there are any. */
+.sidebar .tree ul {
+    --indent: 0rem;
+    padding-left: var(--indent);
+}
+
+.sidebar .tree > ul:has(> .collapsible) {
+    --indent: 1.2rem;
+}
+
+.sidebar .tree ul ul {
+    --indent: 0.75rem;
+    margin-left: 0.5rem;
+    padding-bottom: 0.4rem;
+}
+
+.sidebar .tree ul ul:has(> .collapsible) {
+    --indent: 1.6rem;
+}
+
+/* Every item draws its part of the vertical line, and a short line to its name. */
+.sidebar .tree ul ul > li::before,
+.sidebar .tree ul ul > li::after {
+    border: 0 solid var(--border);
+    content: "";
+    left: calc(-1 * var(--indent));
+    position: absolute;
+    top: 0;
+}
+
+.sidebar .tree ul ul > li::before {
+    border-left-width: 1px;
+    height: 100%;
+}
+
+.sidebar .tree ul ul > li:last-child::before,
+:root:not(.show-internal) .sidebar .tree ul ul > li:nth-last-child(1 of :not(.internal))::before {
+    height: 0.7rem;
+}
+
+.sidebar .tree ul ul > li::after {
+    border-top-width: 1px;
+    top: 0.7rem;
+    width: 0.4rem;
+}
+
+.sidebar #outline > ul > li {
+    margin: 0.3rem 0;
+}
+
+.sidebar .tree li {
+    overflow: visible;
+    position: relative;
+}
+
+.sidebar .tree li > a,
+.sidebar .tree li > .package {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sidebar .tree .closed > ul {
+    display: none;
+}
+
+.toggle {
+    background: none;
+    border: 0;
+    left: -1.2rem;
+    margin: 0;
+    padding: 0.2rem 0.1rem;
+    position: absolute;
+    top: 0;
+}
+
+.sidebar button:hover {
+    background: none;
+    border-color: transparent;
+    filter: none;
+}
+
+.toggle-all {
+    background: none;
+    border: 0;
+    color: var(--text-light);
+    float: right;
+    font-size: 1rem;
+    line-height: 1;
+    margin: 0;
+    padding: 0 0.3rem;
+}
+
+.toggle-all:hover {
+    color: var(--accent);
+}
+
+.sidebar li {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sidebar .current {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.sidebar .package {
+    color: var(--text-light);
+}
+
+/* The declaration which was opened last */
+.sidebar .active {
+    background: var(--border);
+}
+
+#search {
+    margin-bottom: 0.4rem;
+    margin-top: 0.8rem;
+    padding: 0.4rem 0.6rem;
+    width: auto;
+}
+
+.sidebar #results {
+    margin: 0;
+    padding: 0.2rem 0.6rem;
+}
+
+#results a {
+    display: block;
+    padding: 0.25rem 0.4rem;
+}
+
+#results a.selected {
+    background: var(--bg);
+    outline: 1px solid var(--accent);
+}
+
+#results .name {
+    display: block;
+    overflow-wrap: anywhere;
+    padding-left: 1.4rem;
+    text-indent: -1.4rem;
+}
+
+#results .module {
+    color: var(--text-light);
+}
+
+#results small {
+    padding-left: 1.4rem;
+    color: var(--text-light);
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Declarations */
+
+.entry {
+    --indent: 1.4rem;
+
+    /* The distance between the entry and the left side of the box */
+    --offset: 0rem;
+
+    background: var(--entry);
+    border: 0;
+    border-radius: 0;
+    margin: 0.7rem 0;
+    padding: 0.7rem 1rem;
+    position: relative;
+    scroll-margin-top: 1rem;
+}
+
+/* The contents start below the name, so that the icons are alone at the left side. */
+.entry > .signature,
+.entry > .body {
+    margin-left: var(--indent);
+}
+
+.entry pre {
+    background: var(--bg);
+}
+
+/* Members do not have a box. */
+.entry .entry {
+    --offset: 2.4rem;
+
+    background: none;
+    margin: 0;
+    padding: 0.5rem 0 1rem;
+}
+
+.entry .entry .entry {
+    --offset: 3.8rem;
+}
+
+.entry .entry .entry .entry {
+    --offset: 5.2rem;
+}
+
+/* The bar is always next to the box. */
+.entry:has(> .signature :target)::before {
+    background: var(--accent);
+    bottom: 0;
+    content: "";
+    left: calc(-1 * var(--offset) - 3px);
+    position: absolute;
+    top: 0;
+    width: 3px;
+}
+
+.entry > header {
+    all: unset;
+    cursor: pointer;
+    display: block;
+}
+
+.entry > header h3 {
+    display: inline-block;
+    font-size: 1.25rem;
+    margin: 0;
+}
+
+.entry > header a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.entry.collapsible > header::after {
+    color: var(--text-light);
+    content: "\2212";
+    float: right;
+}
+
+.entry.collapsed > header::after {
+    content: "+";
+}
+
+.signature {
+    line-height: 1.4;
+    margin: 0.2rem 0;
+    overflow-wrap: anywhere;
+}
+
+.signature code {
+    color: var(--text-light);
+    white-space: pre-wrap;
+}
+
+.d a {
+    color: inherit;
+}
+
+.d a:not(:hover) {
+    text-decoration: none;
+}
+
+/* Every declaration starts on a new line. */
+.signature .anchor {
+    display: block;
+    scroll-margin-top: 4rem;
+}
+
+.signature strong {
+    font-weight: bold;
+}
+
+.body > .summary {
+    margin-top: 0.7rem;
+}
+
+.entry.collapsed > .body > :not(.summary) {
+    display: none;
+}
+
+.members > h2 + .entry {
+    margin-top: 0;
+}
+
+/* Private declarations, and the ones which are only visible in their package */
+:root:not(.show-internal) .internal,
+:root:not(.show-internal) li:not(:has(> ul > li:not(.internal))) > .toggle,
+:root:not(.show-internal) .entry:not(:has(> .body > :not(.summary, .internal))) > header::after {
+    display: none;
+}
+
+.entry.internal > header h3,
+.signals .internal .name,
+.sidebar .internal > a,
+.sidebar .internal.name {
+    opacity: 0.65;
+}
+
+/* Titles of lists in an entry, such as "Ports" and "Fields", have a line. */
+.entry .members > h2,
+.entry > .body > .group {
+    border-bottom: 1px solid var(--group);
+    color: var(--text-light);
+    font-size: 1.1rem;
+    line-height: 1.3;
+    margin: 2rem 0 0.6rem;
+    padding-bottom: 0.2rem;
+}
+
+/* The values of an enumeration are its only list. */
+.entry > .body > .group:has(+ .values) {
+    border-bottom: 0;
+    margin-bottom: 0;
+}
+
+/* Titles of text, such as "Returns" */
+.entry > .body > h4 {
+    font-size: 1rem;
+}
+
+/* The titles in a member are smaller than its name. */
+.entry .entry > header h3 {
+    font-size: 1rem;
+}
+
+.entry .entry .members > h2,
+.entry .entry > .body > .group {
+    font-size: 0.92rem;
+    margin: 1.2rem 0 0.4rem;
+}
+
+.entry .entry > .body > h4 {
+    font-size: 0.92rem;
+    margin: 0.8rem 0 0.1rem;
+}
+
+.sidebar .tree .detail {
+    font-size: 0.9em;
+    margin-left: 0.5em;
+    opacity: 0.7;
+}
+
+.signals :target {
+    outline: 1px solid var(--accent);
+}
+
+.signals .name {
+    white-space: nowrap;
+}
+
+.index {
+    width: 100%;
+}
+
+table tr:nth-child(even) {
+    background: none;
+}
+
+.signals,
+.parameters {
+    font-size: 0.95rem;
+    margin: 0.3rem 0;
+}
+
+.index th,
+.signals th {
+    background: none;
+    border-width: 0;
+    color: var(--text-light);
+    font-weight: normal;
+}
+
+.index td,
+.signals td,
+.parameters td {
+    border-width: 1px 0;
+    vertical-align: top;
+}
+
+/* These tables have no names of columns, and start directly below a title. */
+.parameters tr:first-child td,
+.values tr:first-child td {
+    border-top-width: 0;
+}
+
+section {
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+article {
+    margin: 0;
+}
+
+@media (max-width: 50rem) {
+    body { margin-left: 0; }
+    main { padding: 1rem; }
+    .sidebar { border-right: 0; display: block; max-height: 45vh; overflow-y: auto; position: static; width: auto; }
+    #navigation { display: block; }
+    #modules { max-height: none; }
+}
+
+@media print {
+    :root { color-scheme: light; }
+    body { margin: 0; }
+    .sidebar, #actions { display: none; }
+}

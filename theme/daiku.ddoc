@@ -1,0 +1,67 @@
+DDOC = $(BODY)
+
+DDOC_MODULE_MEMBERS = <section class="members">$0</section>$(LF)
+DDOC_MEMBERS = <section class="members">$0</section>$(LF)
+DDOC_CLASS_MEMBERS = $(DDOC_MEMBERS $0)
+DDOC_STRUCT_MEMBERS = $(DDOC_MEMBERS $0)
+DDOC_ENUM_MEMBERS = $(DDOC_MEMBERS $0)
+DDOC_TEMPLATE_MEMBERS = $(DDOC_MEMBERS $0)
+
+DDOC_MEMBER = <article class="entry">
+$0
+</article>$(LF)
+DDOC_MEMBER_HEADER = <header>$0</header>$(LF)
+DDOC_HEADER_ANCHOR = <h3 data-kind="@$1@"><a href="#$1">$2</a></h3>
+DDOC_ANCHOR = <span class="anchor" id="$1" data-declaration="@$1@"></span>
+DDOC_DECL = <div class="signature"><code class="signature d">$0</code></div>$(LF)
+DDOC_DECL_DD = <div class="body">$0</div>$(LF)
+DDOC_DITTO = $0
+
+DDOC_SECTIONS = $0
+DDOC_SUMMARY = <div class="summary"><p>$0</div>$(LF)
+DDOC_DESCRIPTION = <div class="description"><p>$0</div>$(LF)
+DDOC_BLANKLINE = <p>
+DDOC_EXAMPLES = $(NAMED_SECTION Example, $0)
+DDOC_RETURNS = $(NAMED_SECTION Returns, $0)
+DDOC_THROWS = $(NAMED_SECTION Throws, $0)
+DDOC_SEE_ALSO = $(NAMED_SECTION See also, $0)
+DDOC_BUGS = $(NAMED_SECTION Bugs, $0)
+DDOC_DEPRECATED = $(NAMED_SECTION Deprecated, $0)
+DDOC_HISTORY = $(NAMED_SECTION History, $0)
+DDOC_STANDARDS = $(NAMED_SECTION Standards, $0)
+DDOC_VERSION = $(NAMED_SECTION Version, $0)
+DDOC_DATE = $(NAMED_SECTION Date, $0)
+DDOC_AUTHORS = $(NAMED_SECTION Authors, $0)
+DDOC_LICENSE = $(NAMED_SECTION License, $0)
+DDOC_COPYRIGHT = $(NAMED_SECTION Copyright, $0)
+DDOC_SECTION = <div class="description"><p>$0</div>$(LF)
+DDOC_SECTION_H = <h4>$0</h4><p>
+NAMED_SECTION = <h4>$1</h4><div class="description"><p>$+</div>$(LF)
+
+DDOC_PARAMS = <h4 class="group">Parameters</h4><table class="parameters"><tbody>$0</tbody></table>$(LF)
+DDOC_PARAM_ROW = <tr>$0</tr>
+DDOC_PARAM_ID = <td><code>$0</code></td>
+DDOC_PARAM_DESC = <td>$0</td>
+
+D_CODE = <pre><code class="d">$0</code></pre><p>
+D_COMMENT = $0
+D_STRING = $0
+D_KEYWORD = $0
+OTHER_CODE = <pre><code class="language-$1">$+</code></pre><p>
+UL = <ul>$0</ul><p>
+OL = <ol>$0</ol><p>
+TABLE = <table>$0</table><p>
+D_INLINECODE = <code>$0</code>
+D_PSYMBOL = $0
+D_PARAM = $0
+DDOC_BACKQUOTED = <code class="reference">$0</code>
+
+DDOC_OVERLOAD_SEPARATOR = $0<br>
+
+DDOC_PSYMBOL = <strong>$0</strong>
+DDOC_PSUPER_SYMBOL = $0
+DDOC_KEYWORD = $0
+DDOC_PARAM = $0
+DDOC_AUTO_PSYMBOL = $0
+DDOC_AUTO_KEYWORD = $0
+DDOC_AUTO_PARAM = $0

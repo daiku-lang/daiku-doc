@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<script>
+// This has to happen before the page is visible.
+document.documentElement.dataset.theme = localStorage.getItem("daiku-doc-theme") || "";
+document.documentElement.classList.toggle("show-internal", localStorage.getItem("daiku-doc-internal") === "true");
+</script>
+<link rel="stylesheet" href="simple.css">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="icons.css">
+<script src="index.js" defer></script>
+<script src="page.js" defer></script>
+</head>
+<body>
+<nav class="sidebar">
+<div>
+<a class="project" href="index.html">{project}</a>
+<button id="theme" title="Light or dark theme" aria-label="Light or dark theme"></button>
+</div>
+<input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off">
+<div id="results" hidden></div>
+<div id="navigation">
+<div id="modules" class="tree">
+<h2><a href="index.html">Modules</a></h2>
+{navigation}
+</div>
+<div id="outline" class="tree"></div>
+</div>
+</nav>
+<main>
+<div class="title">
+<h1>{title}</h1>
+<span id="actions"></span>
+</div>
+{content}
+</main>
+</body>
+</html>
