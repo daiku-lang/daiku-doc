@@ -619,6 +619,11 @@ button.action:hover {
     opacity: 0.65;
 }
 
+/* Parameters which the compiler sets to the location of the caller, such as `file = __FILE__` */
+:root:not(.show-locations) .location {
+    display: none;
+}
+
 /* Titles of lists in an entry, such as "Ports" and "Fields", have a line. */
 .entry .members > h2,
 .entry > .body > .group {

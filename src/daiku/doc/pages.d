@@ -217,8 +217,25 @@ private string completeContent(string content, const Module current, const Index
             ~ anchors.map!(each => each.hit).join ~ "</div>";
     }
 
+    // The parameters for the location of the caller in the previous signature
+    string[] locations;
+
+    string formatRow(Captures!string row)
+    {
+        return (locations.canFind(row[2]) ? "<tr class=\"location\">" : "<tr>") ~ row[1];
+    }
+
+    // Formats a signature or the table of the parameters, which is after the signature.
     string formatEntry(Captures!string match)
     {
+        if (!match[1])
+        {
+            const table = match.hit.replaceAll!formatRow(ctRegex!`<tr>(<td><code>[^<]*?(\w+)</code>)`);
+            return table.canFind("<tr>") ? table
+                : table.replace(`class="group"`, `class="group location"`);
+        }
+        locations = locationNames(match[2]);
+
         const anchor = match[2].matchFirst(ctRegex!`id="([^"]*?)(?:\.\d+)?"`);
         const types = anchor ? current.types.get(anchor[1], null) : null;
 
@@ -269,7 +286,8 @@ private string completeContent(string content, const Module current, const Index
     enum heading = ctRegex!(`<header><h3 data-kind="@([^"]*)@">.*?</h3></header>\s*`
         ~ `<div class="signature"><code class="signature d">(.*?)</code></div>`, "s");
     return content.replaceAll!formatHeading(heading)
-        .replaceAll!formatEntry(ctRegex!(`(<code class="signature d">)(.*?)(</code>)`, "s"))
+        .replaceAll!formatEntry(ctRegex!(`(<code class="signature d">)(.*?)(</code>)`
+            ~ `|<h4 class="group">Parameters</h4><table class="parameters">.*?</table>`, "s"))
         .replaceAll!color(ctRegex!(`(<code class="d">)(.*?)(</code>)`, "s"))
         .replaceAll!kindOf(ctRegex!`="@([^"@]*)@"`)
         .replaceAll!link(ctRegex!`<code class="reference">(.*?)</code>`);

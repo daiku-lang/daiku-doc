@@ -36,24 +36,37 @@ function kindOf(entry)
     return headingOf(entry).dataset.kind;
 }
 
-// Private declarations, and the ones which are only visible in their package. The style sheet hides them.
+// Parts which the style sheet hides until the reader wants to see them. They have one of these names:
+// - internal: private declarations, and the ones which are only visible in their package
+// - locations: parameters which the compiler sets to the location of the caller
 
 function isInternal(entry)
 {
     return entry.classList.contains("internal");
 }
 
-function isInternalShown()
+function isShown(name)
 {
-    return document.documentElement.classList.contains("show-internal");
+    return document.documentElement.classList.contains("show-" + name);
 }
 
-function showInternal(isShown)
+function show(name, isVisible)
 {
-    document.documentElement.classList.toggle("show-internal", isShown);
-    const button = document.getElementById("internal");
+    document.documentElement.classList.toggle("show-" + name, isVisible);
+    const button = document.getElementById(name);
     if (button)
-        button.textContent = isShown ? "Hide internal" : "Show internal";
+        button.textContent = (isVisible ? "Hide " : "Show ") + name;
+}
+
+function addShowButton(name, title)
+{
+    const button = element("button", { className: "action", id: name, title });
+    button.addEventListener("click", () => {
+        show(name, !isShown(name));
+        localStorage.setItem("daiku-doc-" + name, isShown(name));
+    });
+    document.getElementById("actions").append(button);
+    show(name, isShown(name));
 }
 
 // Collapsible entries. The outline always shows the same state as the text.
@@ -117,7 +130,7 @@ function showTarget()
     if (!entry)
         return;
     if (target.closest(".internal"))
-        showInternal(true);
+        show("internal", true);
     openPath(entry);
     showInOutline(entry);
     target.scrollIntoView();
@@ -295,17 +308,11 @@ function setupActions()
         for (const entry of entries)
             setOpen(entry, !isCollapsed);
     });
-    const actions = document.getElementById("actions");
-    actions.append(collapse, order);
-    if (!main.querySelector(".internal"))
-        return;
-    const internal = element("button", { className: "action", id: "internal" });
-    internal.addEventListener("click", () => {
-        showInternal(!isInternalShown());
-        localStorage.setItem("daiku-doc-internal", isInternalShown());
-    });
-    actions.append(internal);
-    showInternal(isInternalShown());
+    document.getElementById("actions").append(collapse, order);
+    if (main.querySelector(".internal"))
+        addShowButton("internal", "Private declarations, and the ones which are only visible in their package");
+    if (main.querySelector(".location"))
+        addShowButton("locations", "Parameters for the location of the caller, such as file = __FILE__");
 }
 
 // Theme
@@ -346,7 +353,7 @@ function searchSymbols(query, index, limit = 20)
     const found = [];
     for (const entry of index)
     {
-        if (entry.visibility && !isInternalShown())
+        if (entry.visibility && !isShown("internal"))
             continue;
         const name = entry.name.toLowerCase();
         const full = qualifiedName(entry).toLowerCase();
@@ -376,7 +383,7 @@ function searchTexts(query, texts, limit = 10)
     const found = [];
     for (const entry of texts)
     {
-        if (entry.visibility && !isInternalShown())
+        if (entry.visibility && !isShown("internal"))
             continue;
         const position = entry.text.toLowerCase().indexOf(query);
         if (position < 0)

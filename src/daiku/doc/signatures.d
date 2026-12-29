@@ -6,8 +6,8 @@
  */
 module daiku.doc.signatures;
 
-import std.algorithm : canFind;
-import std.array : appender, join, replace;
+import std.algorithm : canFind, filter, map, startsWith;
+import std.array : appender, array, join, replace;
 import std.regex : Captures, ctRegex, matchAll, matchFirst, replaceAll;
 import std.string : indexOf, lastIndexOf, strip;
 
@@ -49,6 +49,33 @@ string formatSignatures(string content, scope string delegate(string) findType)
     return result[];
 }
 
+/// A parameter which the compiler sets to the location of the caller, for example `string file = __FILE__`
+private enum location = ctRegex!(`(\(?)(,?\s*(?:[^,()=]|\([^()]*\))+?(\w+)\s*=\s*`
+    ~ `__(?:FILE|FILE_FULL_PATH|LINE|MODULE|FUNCTION|PRETTY_FUNCTION)__)\s*(?=[,)])`);
+
+private enum locationElement = ctRegex!`<span class="location">[^<]*</span>`;
+
+/// Add an element to all parameters for the location of the caller. The page can hide it, including the comma.
+private string markLocations(string signature)
+{
+    return signature.replaceAll(location, `$1<span class="location">$2</span>`)
+        .replace(`</span><span class="location">`, "")
+        // The next parameter becomes the first one if this one is hidden.
+        .replaceAll(ctRegex!`(\(<span class="location">[^<]*)</span>(,\s*)`, "$1$2</span>");
+}
+
+private string removeLocations(string signature)
+{
+    return signature.markLocations.replaceAll(locationElement, "");
+}
+
+/// Returns: The names of the parameters which are only used for the location of the caller.
+string[] locationNames(string signature)
+{
+    auto others = signature.removeLocations.matchAll(ctRegex!`\w+`).map!(match => match.hit);
+    return signature.matchAll(location).map!(match => match[3]).filter!(name => !others.canFind(name)).array;
+}
+
 /**
  * Find the short description of a declaration for the outline.
  *
@@ -61,7 +88,8 @@ string formatSignatures(string content, scope string delegate(string) findType)
  */
 string shortSignature(string signature, string kind)
 {
-    const text = signature.replaceAll(ctRegex!`<(?!/?strong>)[^>]*>`, "").replaceAll(ctRegex!`\s+`, " ").strip;
+    const text = signature.replaceAll(ctRegex!`<(?!/?strong>)[^>]*>`, "").replaceAll(ctRegex!`\s+`, " ").strip
+        .removeLocations;
     const start = text.indexOf("<strong>");
     const end = text.indexOf("</strong>");
     if (start < 0 || end < 0)
@@ -91,8 +119,6 @@ string shortSignature(string signature, string kind)
 
 private bool canStartWithAnchor(string text)
 {
-    import std.algorithm : startsWith;
-
     return text.startsWith(`<span class="anchor"`);
 }
 
@@ -111,13 +137,16 @@ private string formatSignature(string text, scope string delegate(string) findTy
     }
 
     text = text.replaceAll!shorten(ctRegex!`\b[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+`);
-    return highlight(breakParameters(text), (name) => shortened.get(name, findType(name)));
+    return highlight(breakParameters(text.markLocations), (name) => shortened.get(name, findType(name)));
 }
 
 /// Write the constraint of a long signature to its own line. If this is not sufficient, also every parameter.
 private string breakParameters(string text)
 {
-    static size_t lengthOf(string text) => text.replaceAll(ctRegex!`<[^>]*>|&\w+;`, "").length;
+    static size_t lengthOf(string text) => text.replaceAll(locationElement, "")
+        .replaceAll(ctRegex!`<[^>]*>|&\w+;`, "").length;
+
+    static string breakLocations(Captures!string match) => match.hit.replaceAll(ctRegex!`,\s*`, ",\n    ");
 
     if (lengthOf(text) <= maximumLength)
         return text;
@@ -146,9 +175,10 @@ private string breakParameters(string text)
     size_t position = start + 1;
     foreach (index; start + 1 .. end - 1)
     {
-        if ("([{".canFind(text[index]))
+        const rest = text[index .. $];
+        if ("([{".canFind(text[index]) || rest.startsWith("<span "))
             depth++;
-        else if (")]}".canFind(text[index]))
+        else if (")]}".canFind(text[index]) || rest.startsWith("</span>"))
             depth--;
         else if (text[index] == ',' && depth == 0)
         {
@@ -157,7 +187,7 @@ private string breakParameters(string text)
         }
     }
     parameters ~= text[position .. end - 1].strip;
-    return text[0 .. start] ~ "(\n    " ~ parameters.join(",\n    ") ~ "\n)" ~ text[end .. $].replace("\n    if", "\nif");
+    return text[0 .. start] ~ "(\n    " ~ parameters.join(",\n    ").replaceAll!breakLocations(locationElement) ~ "\n)" ~ text[end .. $].replace("\n    if", "\nif");
 }
 
 /// Returns: The position after the parenthesis which closes the one at `start`.
@@ -197,12 +227,41 @@ unittest
 unittest
 {
     enum text = "<strong>function_</strong>(T)(T firstParameter, void delegate(int, int) second = [1, 2], "
-        ~ "string file = __FILE__) const if (is(T == int));";
+        ~ "string file) const if (is(T == int));";
     assert(breakParameters(text) == "<strong>function_</strong>(T)(\n    T firstParameter,\n"
-        ~ "    void delegate(int, int) second = [1, 2],\n    string file = __FILE__\n) const\nif (is(T == int));");
+        ~ "    void delegate(int, int) second = [1, 2],\n    string file\n) const\nif (is(T == int));");
     assert(breakParameters("pure @safe this(T...)(T uuidData) if (uuidData.length == 16 && allSatisfy!(isIntegral, T));")
         == "pure @safe this(T...)(T uuidData)\n    if (uuidData.length == 16 && allSatisfy!(isIntegral, T));");
     assert(breakParameters("<strong>f</strong>(int a)") == "<strong>f</strong>(int a)");
+}
+
+unittest
+{
+    assert(markLocations("f(int a, string file = __FILE__, size_t line = __LINE__)")
+        == `f(int a<span class="location">, string file = __FILE__, size_t line = __LINE__</span>)`);
+    assert(markLocations("f(int line = __LINE__, A...)(lazy A args)")
+        == `f(<span class="location">int line = __LINE__, </span>A...)(lazy A args)`);
+
+    assert(removeLocations("f(T)(T a = g(1, 2), string file = __FILE__,\n    size_t line = __LINE__) if (is(T));")
+        == "f(T)(T a = g(1, 2)) if (is(T));");
+    assert(removeLocations("f(int line = __LINE__, string name = __MODULE__, A...)(lazy A args)")
+        == "f(A...)(lazy A args)");
+    assert(removeLocations("this(string a, const(char)[] file = __FILE__, Throwable next = null)")
+        == "this(string a, Throwable next = null)");
+    assert(removeLocations("f(string file = __FILE__)") == "f()");
+
+    // Other arguments remain.
+    assert(removeLocations("f(int a = __LINE__ + 1, string file)") == "f(int a = __LINE__ + 1, string file)");
+
+    // The parameter of the second overload has to be specified.
+    assert(locationNames("f(string file = __FILE__, size_t line = __LINE__); g(string file);") == ["line"]);
+
+    // Hidden parameters do not count for the length of a signature.
+    enum first = "<strong>f</strong>(immutable(string)[] firstParameterWithLongName, ";
+    assert(!breakParameters(markLocations(first ~ "string file = __FILE__)")).canFind("\n"));
+    assert(breakParameters(markLocations(first ~ "int secondParameter, string file = __FILE__, int c)"))
+        == "<strong>f</strong>(\n    immutable(string)[] firstParameterWithLongName,\n    int secondParameter"
+        ~ `<span class="location">,` ~ "\n    string file = __FILE__</span>,\n    int c\n)");
 }
 
 unittest
