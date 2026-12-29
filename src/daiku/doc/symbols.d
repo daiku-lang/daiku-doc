@@ -251,6 +251,8 @@ string plainText(string comment)
 
     // Code of examples
     comment = comment.replaceAll(ctRegex!(`^ *-{3,}.*?^ *-{3,} *$`, "ms"), "");
+    // Scripts are not a part of the text.
+    comment = comment.replaceAll(ctRegex!`\$\(SCRIPT [^()]*\)`, "");
     // Only keep the text of a link.
     comment = comment.replaceAll(ctRegex!(`\$\((?:LINK2|LINK_TITLE|SYMBOL_LINK) [^,()]*, *`), "$$(D ");
     // Macros such as `$(D text)`, starting with the innermost ones
@@ -277,6 +279,7 @@ unittest
 {
     assert(plainText("A `Bool` in\n$(D code $(B x)).\n\nSecond.\n---\nint a;\n---\n")
         == "A Bool in code x.\n\nSecond.");
+    assert(plainText("$(SCRIPT a = 1;)\nText") == "Text");
     assert(plainText("See $(LINK2 https://dlang.org, D).") == "See D.");
     assert(firstSentence("One, e.g. two. Three") == "One, e.g.");
     assert(firstSentence("Only one\n\nMore. Text") == "Only one");
