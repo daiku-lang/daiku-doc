@@ -72,11 +72,17 @@ private string startPage(Project project, const Module[] modules, const Index in
         ~ "<h2>Modules</h2>\n<table class=\"index\">\n<tbody>\n";
     foreach (each; modules)
     {
-        result ~= "<tr><td><a href=\"" ~ each.page ~ "\">" ~ each.name ~ "</a></td><td>"
+        result ~= "<tr><td><a href=\"" ~ each.page ~ "\">" ~ breakable(each.name) ~ "</a></td><td>"
             ~ escape(each.summary) ~ "</td></tr>\n";
     }
     result ~= "</tbody>\n</table>\n";
     return result[];
+}
+
+/// Allow line breaks after the dots of a name.
+private string breakable(string name)
+{
+    return name.replace(".", ".<wbr>");
 }
 
 /// Create the table with all components, or return null for a package without components.
@@ -90,7 +96,7 @@ private string componentList(const Module[] modules, const Index index)
         foreach (component; each.hardware.filter!(other => other.kind == "component"))
         {
             const symbol = each.symbols.find!(other => other.anchor == component.anchor)[0];
-            rows ~= "<tr><td><a href=\"" ~ each.page ~ "\">" ~ each.name
+            rows ~= "<tr><td><a href=\"" ~ each.page ~ "\">" ~ breakable(each.name)
                 ~ "</a></td><td><a data-kind=\"component\" href=\"" ~ each.page ~ "#" ~ component.anchor
                 ~ "\">" ~ component.anchor ~ "</a> <code class=\"d\">"
                 ~ highlight(escape(component.parameters)) ~ "</code></td>";

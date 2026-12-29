@@ -705,6 +705,12 @@ table tr:nth-child(even) {
     vertical-align: top;
 }
 
+/* Long addresses and paths in a description must not make the table wider than the page. */
+:is(.index, .signals, .parameters) td:last-child,
+:is(.index, .signals, .parameters) td:last-child p {
+    overflow-wrap: anywhere;
+}
+
 /* These tables have no names of columns, and start directly below a title. */
 .parameters tr:first-child td,
 .values tr:first-child td {
