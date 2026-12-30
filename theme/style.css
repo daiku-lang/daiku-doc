@@ -790,16 +790,217 @@ article {
     margin: 0;
 }
 
+/* The bar at the top of a narrow page */
+.bar {
+    display: none;
+}
+
+/* Phones. The sidebar is a menu, and the text uses the whole width. The width is the same as in the script. */
 @media (max-width: 50rem) {
-    body { margin-left: 0; }
-    main { padding: 1rem; }
-    .sidebar { border-right: 0; display: block; max-height: 45vh; overflow-y: auto; position: static; width: auto; }
-    #navigation { display: block; }
-    #modules { max-height: none; }
+    html {
+        scroll-padding-top: 3.5rem;
+    }
+
+    body {
+        margin-left: 0;
+    }
+
+    body.menu-open {
+        overflow: hidden;
+    }
+
+    /* Darkens the page behind the menu */
+    body.menu-open::after {
+        background: #00000080;
+        content: "";
+        inset: 0;
+        position: fixed;
+        z-index: 2;
+    }
+
+    .bar {
+        align-items: center;
+        background: var(--accent-bg);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 0.5rem;
+        height: 2.8rem;
+        margin: 0;
+        padding: 0 0.5rem;
+        position: sticky;
+        text-align: left;
+        top: 0;
+        z-index: 1;
+    }
+
+    .bar a {
+        color: var(--text);
+        flex: 1;
+        font-weight: bold;
+        overflow: hidden;
+        text-decoration: none;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    #open-menu {
+        background: none;
+        border: 0;
+        color: var(--text);
+        display: flex;
+        margin: 0;
+        padding: 0.6rem;
+    }
+
+    .bar button.action {
+        padding: 0.4rem 0.7rem;
+    }
+
+    .sidebar {
+        font-size: 1rem;
+        transform: translateX(-100%);
+        transition: transform 0.15s, visibility 0.15s;
+        visibility: hidden;
+        width: min(22rem, 88vw);
+        z-index: 3;
+    }
+
+    .menu-open .sidebar {
+        transform: none;
+        visibility: visible;
+    }
+
+    #navigation {
+        overflow-y: auto;
+    }
+
+    #modules {
+        flex: none;
+        max-height: none;
+        overflow: visible;
+    }
+
+    #outline,
+    #actions {
+        display: none;
+    }
+
+    #view {
+        padding: 0 1rem;
+    }
+
+    .options {
+        border: 0;
+        box-shadow: none;
+        font-size: 1rem;
+        padding: 0;
+        position: static;
+    }
+
+    .options,
+    .options label:hover {
+        background: none;
+    }
+
+    .options label {
+        padding: 0.35rem 0;
+    }
+
+    .options label:first-child {
+        border: 0;
+        margin: 0;
+        padding-bottom: 0.35rem;
+    }
+
+    main {
+        padding: 0.8rem 0.6rem 4rem;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    h2 {
+        margin-top: 2rem;
+    }
+
+    .entry {
+        --indent: 0.4rem;
+
+        padding: 0.6rem;
+    }
+
+    .entry .entry {
+        --offset: 1rem;
+    }
+
+    .entry .entry .entry {
+        --offset: 1.4rem;
+    }
+
+    .entry .entry .entry .entry {
+        --offset: 1.8rem;
+    }
+
+    main code,
+    main a {
+        overflow-wrap: anywhere;
+    }
+
+    pre {
+        padding: 0.6rem;
+    }
+
+    pre code {
+        overflow-wrap: normal;
+        white-space: pre;
+    }
+
+    /* Other tables have their own scroll bar. */
+    main table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    /* The description is below the name. */
+    :is(.index, .signals) thead {
+        display: none;
+    }
+
+    :is(.index, .parameters, .signals),
+    :is(.index, .parameters, .signals) :is(tbody, tr, td) {
+        display: block;
+    }
+
+    :is(.index, .parameters, .signals) td {
+        border: 0;
+        padding: 0.1rem 0;
+    }
+
+    :is(.index, .parameters, .signals) tr {
+        border-bottom: 1px solid var(--border);
+        padding: 0.5rem 0;
+    }
+
+    /* The name, the direction and the type of a port are in one line. */
+    .signals:not(.values) tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1rem;
+    }
+
+    .signals:not(.values) td:last-child {
+        flex-basis: 100%;
+    }
+
+    .signals:not(.values) td:empty {
+        display: none;
+    }
 }
 
 @media print {
     :root { color-scheme: light; }
     body { margin: 0; }
-    .sidebar, #actions { display: none; }
+    .bar, .sidebar, #actions { display: none; }
 }

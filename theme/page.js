@@ -95,11 +95,11 @@ function createMenu()
     }
     button.addEventListener("click", () => open(list.hidden));
     document.addEventListener("click", (event) => {
-        if (!menu.contains(event.target))
+        if (menu.contains(list) && !menu.contains(event.target))
             open(false);
     });
     document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && !list.hidden)
+        if (event.key === "Escape" && menu.contains(list) && !list.hidden)
         {
             open(false);
             button.focus();
@@ -351,7 +351,58 @@ function setupActions()
         for (const entry of entries)
             setOpen(entry, !isCollapsed);
     });
-    document.getElementById("actions").append(collapse, createMenu());
+    const menu = createMenu();
+    const list = menu.querySelector(".options");
+    const view = element("div", { id: "view" }, element("h2", { textContent: "View" }));
+
+    // A narrow page has these elements in the bar at the top and in the menu.
+    whenNarrow((isNarrow) => {
+        if (isNarrow)
+        {
+            document.querySelector(".bar").append(collapse);
+            document.getElementById("navigation").prepend(view);
+            view.append(list);
+        }
+        else
+        {
+            document.getElementById("actions").append(collapse, menu);
+            view.remove();
+            menu.append(list);
+        }
+        list.hidden = !isNarrow;
+    });
+}
+
+/// Call a function now, and whenever the page becomes narrow or wide. The width is the same as in the style sheet.
+function whenNarrow(update)
+{
+    const query = matchMedia("(max-width: 50rem)");
+    query.addEventListener("change", () => update(query.matches));
+    update(query.matches);
+}
+
+// The sidebar of a narrow page is a menu, which is opened by a button.
+
+function setupSidebar()
+{
+    const button = document.getElementById("open-menu");
+    const sidebar = document.querySelector(".sidebar");
+    function open(isOpen)
+    {
+        document.body.classList.toggle("menu-open", isOpen);
+        button.ariaExpanded = isOpen;
+    }
+    button.addEventListener("click", () => open(!document.body.classList.contains("menu-open")));
+    document.addEventListener("click", (event) => {
+        // A link can also refer to the current page.
+        if (event.target.closest(".sidebar a") || !(sidebar.contains(event.target) || button.contains(event.target)))
+            open(false);
+    });
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape")
+            open(false);
+    });
+    whenNarrow(() => open(false));
 }
 
 // Theme
@@ -536,6 +587,7 @@ updateOutline();
 setupTheme();
 setupModules();
 setupActions();
+setupSidebar();
 setupConstraints();
 setupSearch();
 showTarget();

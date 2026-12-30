@@ -18,6 +18,12 @@ for (const name of ["order", "internal", "constraints", "locations"])
 <script src="page.js" defer></script>
 </head>
 <body>
+<header class="bar">
+<button id="open-menu" aria-label="Search and modules" aria-expanded="false">
+<svg viewBox="0 0 16 16" width="20" height="20" fill="currentColor"><path d="M1 3h14v1.3H1zM1 7.4h14v1.3H1zM1 11.8h14v1.3H1z"/></svg>
+</button>
+<a href="index.html">{project}</a>
+</header>
 <nav class="sidebar">
 <div>
 <a class="project" href="index.html">{project}</a>
