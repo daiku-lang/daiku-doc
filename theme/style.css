@@ -798,7 +798,7 @@ article {
 /* Phones. The sidebar is a menu, and the text uses the whole width. The width is the same as in the script. */
 @media (max-width: 50rem) {
     html {
-        scroll-padding-top: 3.5rem;
+        scroll-padding-top: 4.1rem;
     }
 
     body {
@@ -824,7 +824,7 @@ article {
         border-bottom: 1px solid var(--border);
         display: flex;
         gap: 0.5rem;
-        height: 2.8rem;
+        height: 3.4rem;
         margin: 0;
         padding: 0 0.5rem;
         position: sticky;
